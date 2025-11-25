@@ -1,0 +1,139 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-backend
+  labels:
+    app: nexus-workbench
+    component: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nexus-workbench
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: nexus-workbench
+        component: backend
+    spec:
+      containers:
+      - name: backend
+        image: nexus-backend:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: nexus-secrets
+              key: database-url
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: nexus-secrets
+              key: redis-url
+        - name: ANTHROPIC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: nexus-secrets
+              key: anthropic-api-key
+        - name: DEBUG
+          value: "False"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-frontend
+  labels:
+    app: nexus-workbench
+    component: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nexus-workbench
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: nexus-workbench
+        component: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: nexus-frontend:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: NEXT_PUBLIC_API_URL
+          value: http://nexus-backend:8000
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-backend
+spec:
+  selector:
+    app: nexus-workbench
+    component: backend
+  ports:
+  - protocol: TCP
+    port: 8000
+    targetPort: 8000
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-frontend
+spec:
+  selector:
+    app: nexus-workbench
+    component: frontend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 3000
+  type: LoadBalancer
