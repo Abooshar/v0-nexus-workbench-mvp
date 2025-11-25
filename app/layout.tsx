@@ -1,17 +1,42 @@
 import type React from "react"
-import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Inter, EB_Garamond, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+})
+
+const ebGaramond = EB_Garamond({
+  subsets: ["latin"],
+  variable: "--font-garamond",
+})
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+})
 
 export const metadata: Metadata = {
-  title: "Nexus Workbench - Advanced Document Intelligence",
+  title: "Nexus Workbench - Turn Complexity into Clarity",
   description:
-    "Advanced document analysis platform with AI-powered understanding, interactive visualizations, and narrative generation",
-  generator: "v0.app",
+    "Universal explanation and monitoring engine for research, code, and hardware. Transform complex documents into interactive, understandable explanations.",
+  keywords: ["AI", "document analysis", "research", "visualization", "explanation engine"],
+  authors: [{ name: "Nexus Workbench" }],
+  openGraph: {
+    title: "Nexus Workbench - Turn Complexity into Clarity",
+    description: "Transform complex documents into interactive explanations",
+    type: "website",
+  },
+    generator: 'v0.app'
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0A192F",
+  width: "device-width",
+  initialScale: 1,
 }
 
 export default function RootLayout({
@@ -21,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`font-sans antialiased nexus-background`}>
+      <body className={`${inter.variable} ${ebGaramond.variable} ${geistMono.variable} font-sans antialiased`}>
         {children}
         <Analytics />
       </body>
