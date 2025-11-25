@@ -228,5 +228,5 @@ For issues, questions, or feedback:
 - Email: support@nexus-workbench.app
 \`\`\`
 
-```makefile file="Makefile"
+\`\`\`makefile file="Makefile"
 # ... existing code ...
